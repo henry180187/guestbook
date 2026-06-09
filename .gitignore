@@ -1,0 +1,24 @@
+# 忽略 Python 後端相關（GitHub Pages 不需要）
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.env
+
+# Windows 系統檔案
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+
+# 編輯器
+.vscode/
+.idea/
+*.swp
+
+# 本機啟動腳本（不需上傳）
+start.bat
+messages.json
+server.py

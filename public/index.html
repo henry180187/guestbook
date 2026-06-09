@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動留言板 | 公開即時留言系統</title>
+    <meta name="description" content="公開即時留言板，任何人都可以留下你的名字與話語，即時顯示給所有訪客。">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    
+    <!-- QRCode Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
+
+    <!-- Firebase SDK (v9 compat mode) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i data-lucide="message-square" class="logo-icon"></i>
+                <div>
+                    <h1>公開留言板</h1>
+                    <p class="subtitle">即時互動留言系統</p>
+                </div>
+            </div>
+            
+            <!-- Share Info Card -->
+            <div class="lan-info-card" id="lan-info-panel">
+                <div class="lan-info-text">
+                    <span class="status-badge"><span class="pulse-dot"></span>公開留言板 🌐</span>
+                    <h3>邀請好友一起留言 🚀</h3>
+                    <p>分享以下網址，讓大家一起參與留言！</p>
+                    <div class="url-copy-box">
+                        <code id="lan-url">載入中...</code>
+                        <button id="copy-btn" title="複製網址">
+                            <i data-lucide="copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="qr-code-container" id="qr-container">
+                    <canvas id="qr-canvas"></canvas>
+                    <span class="qr-tip">手機掃碼立即進入</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Left Side: Form -->
+            <section class="form-section">
+                <div class="glass-card form-card">
+                    <h2>留下你的足跡 <span class="sparkle">✨</span></h2>
+                    <p class="form-desc">跟大家分享點什麼吧！選擇你喜歡的頭像與卡片顏色。</p>
+                    
+                    <form id="message-form">
+                        <div class="input-group">
+                            <label for="username">
+                                <i data-lucide="user"></i> 使用者名稱
+                            </label>
+                            <input type="text" id="username" placeholder="輸入你的暱稱（限 50 字）" required maxlength="50">
+                        </div>
+                        
+                        <!-- Avatar Selection -->
+                        <div class="avatar-selector">
+                            <label><i data-lucide="smile"></i> 選擇個人頭像</label>
+                            <div class="avatar-grid">
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🐱" checked>
+                                    <span class="avatar-emoji">🐱</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🐶">
+                                    <span class="avatar-emoji">🐶</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🦊">
+                                    <span class="avatar-emoji">🦊</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🦁">
+                                    <span class="avatar-emoji">🦁</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🦕">
+                                    <span class="avatar-emoji">🦕</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🦄">
+                                    <span class="avatar-emoji">🦄</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🐨">
+                                    <span class="avatar-emoji">🐨</span>
+                                </label>
+                                <label class="avatar-option">
+                                    <input type="radio" name="avatar" value="🚀">
+                                    <span class="avatar-emoji">🚀</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Card Theme Selection -->
+                        <div class="theme-selector">
+                            <label><i data-lucide="palette"></i> 選擇留言板主題</label>
+                            <div class="theme-grid">
+                                <label class="theme-option theme-purple" title="魅惑紫">
+                                    <input type="radio" name="color" value="gradient-purple" checked>
+                                    <span class="theme-dot"></span>
+                                </label>
+                                <label class="theme-option theme-blue" title="極光藍">
+                                    <input type="radio" name="color" value="gradient-blue">
+                                    <span class="theme-dot"></span>
+                                </label>
+                                <label class="theme-option theme-sunset" title="落日橘">
+                                    <input type="radio" name="color" value="gradient-sunset">
+                                    <span class="theme-dot"></span>
+                                </label>
+                                <label class="theme-option theme-emerald" title="翡翠綠">
+                                    <input type="radio" name="color" value="gradient-emerald">
+                                    <span class="theme-dot"></span>
+                                </label>
+                                <label class="theme-option theme-dark" title="石墨灰">
+                                    <input type="radio" name="color" value="gradient-dark">
+                                    <span class="theme-dot"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="content">
+                                <i data-lucide="message-square-text"></i> 留言內容
+                            </label>
+                            <textarea id="content" placeholder="在此輸入留言內容...（限 500 字）" required maxlength="500" rows="4"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn" id="submit-btn">
+                            <span>送出留言</span>
+                            <i data-lucide="send"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Side: Messages Wall -->
+            <section class="messages-section">
+                <!-- Search & Filters -->
+                <div class="search-filter-bar">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="搜尋留言內容或名字...">
+                    </div>
+                    <div class="msg-count-badge">
+                        <i data-lucide="message-circle"></i>
+                        <span id="msg-count">0</span> 則留言
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div class="messages-container" id="messages-list">
+                    <!-- Loading skeleton -->
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="app-footer">
+            <p>© 2026 公開留言板. 由 Antigravity 打造的極致體驗</p>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
